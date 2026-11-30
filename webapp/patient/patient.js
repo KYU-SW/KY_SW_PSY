@@ -2,8 +2,8 @@
 import { Camera } from "../core/camera.js";
 import { CallController, COOLDOWN_APP, buildPhrases, secondsText, IDLE, ASKING, WAITING, COOLDOWN } from "../core/controller.js";
 import { FeatureExtractor, buildCalibration, rawFeatures } from "../core/features.js";
-import { cleanKey, createLink, deviceId, linkSettings, saveLinkSettings } from "../core/link.js?v=20261130b";
-import { store } from "../core/store.js?v=20261130b";
+import { cleanKey, createLink, deviceId, linkSettings, saveLinkSettings } from "../core/link.js?v=20261201a";
+import { store } from "../core/store.js?v=20261201a";
 import { Voice } from "../core/voice.js";
 
 const $ = (id) => document.getElementById(id);

@@ -1,5 +1,5 @@
 // OpticCall 간호사실 앱: 침상 상태 · 호출 알람 · 확인 보내기 · 오늘 기록
-import { cleanKey, createLink, linkSettings, saveLinkSettings } from "../core/link.js?v=20261130b";
+import { cleanKey, createLink, linkSettings, saveLinkSettings } from "../core/link.js?v=20261201a";
 
 const $ = (id) => document.getElementById(id);
 const KEY = "opticcall.nurse.v1";
@@ -528,7 +528,7 @@ async function cleanStaleBeds() {
     if (now - (b.at || 0) < 30000) continue;
     if (now - (bedCleanTried.get(key) || 0) < 5 * 60000) continue;
     bedCleanTried.set(key, now);
-    link.removeBed(b.bed);
+    link.removeBed(b.bed, key);
   }
 }
 setTimeout(cleanStaleBeds, 5000);
