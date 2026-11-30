@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="745" viewBox="0 0 1000 745" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#2f4a9a"/></marker></defs>
+<rect width="1000" height="745" fill="#ffffff"/>
+<rect x="24" y="18" width="952" height="56" rx="10" fill="#2f4a9a"/>
+<text x="500" y="54" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">비접촉식 시선 추적 간호 호출 시스템 (OpticCall) 아키텍처</text>
+<rect x="24" y="90" width="952" height="118" rx="12" fill="#f1f4fb" stroke="#cfd8ee" stroke-width="1.4"/>
+<text x="41" y="117" font-size="15" font-weight="700" fill="#2f4a9a" text-anchor="start">1. Input Layer (영상 수집 계층)</text>
+<rect x="42" y="130" width="276" height="62" rx="7" fill="#ffffff" stroke="#2f4a9a" stroke-width="1.6"/>
+<text x="180.0" y="157" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle">휴대폰 앞면 카메라 (환자 침상)</text>
+<text x="180.0" y="177" font-size="10.5" font-weight="400" fill="#4b5563" text-anchor="middle">환자 앱에서 환자 얼굴 촬영</text>
+<rect x="362" y="130" width="276" height="62" rx="7" fill="#ffffff" stroke="#2f4a9a" stroke-width="1.6"/>
+<text x="500.0" y="157" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle">브라우저 카메라 (getUserMedia)</text>
+<text x="500.0" y="177" font-size="10.5" font-weight="400" fill="#4b5563" text-anchor="middle">앱 설치 없이 웹앱에서 바로 사용</text>
+<rect x="682" y="130" width="276" height="62" rx="7" fill="#ffffff" stroke="#2f4a9a" stroke-width="1.6"/>
+<text x="820.0" y="157" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle">프레임 읽기</text>
+<text x="820.0" y="177" font-size="10.5" font-weight="400" fill="#4b5563" text-anchor="middle">영상은 휴대폰 밖으로 보내지 않음</text>
+<line x1="323" y1="161" x2="356" y2="161" stroke="#2f4a9a" stroke-width="2" marker-end="url(#a)"/>
+<line x1="643" y1="161" x2="676" y2="161" stroke="#2f4a9a" stroke-width="2" marker-end="url(#a)"/>
+<line x1="500" y1="212" x2="500" y2="242" stroke="#2f4a9a" stroke-width="2" marker-end="url(#a)"/>
+<text x="514" y="231.0" font-size="10.5" font-weight="700" fill="#2f4a9a" text-anchor="start">영상 프레임</text>
+<rect x="24" y="247" width="952" height="118" rx="12" fill="#f1f4fb" stroke="#cfd8ee" stroke-width="1.4"/>
+<text x="41" y="274" font-size="15" font-weight="700" fill="#2f4a9a" text-anchor="start">2. Vision Layer (비전 분석 계층)</text>
+<rect x="42" y="287" width="276" height="62" rx="7" fill="#ffffff" stroke="#2f4a9a" stroke-width="1.6"/>
+<text x="180.0" y="314" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle">MediaPipe Face Landmarker (웹)</text>
+<text x="180.0" y="334" font-size="10.5" font-weight="400" fill="#4b5563" text-anchor="middle">478개 얼굴 랜드마크 추출</text>
+<rect x="362" y="287" width="276" height="62" rx="7" fill="#ffffff" stroke="#2f4a9a" stroke-width="1.6"/>
+<text x="500.0" y="314" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle">특징값 계산</text>
+<text x="500.0" y="334" font-size="10.5" font-weight="400" fill="#4b5563" text-anchor="middle">홍채 위치 · 고개 각도 · EAR</text>
+<rect x="682" y="287" width="276" height="62" rx="7" fill="#ffffff" stroke="#2f4a9a" stroke-width="1.6"/>
+<text x="820.0" y="314" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle">환자별 기준 적용 (눈 맞추기)</text>
+<text x="820.0" y="334" font-size="10.5" font-weight="400" fill="#4b5563" text-anchor="middle">휴대폰 응시 여부 · 눈 감김 여부 판정</text>
+<line x1="323" y1="318" x2="356" y2="318" stroke="#2f4a9a" stroke-width="2" marker-end="url(#a)"/>
+<line x1="643" y1="318" x2="676" y2="318" stroke="#2f4a9a" stroke-width="2" marker-end="url(#a)"/>
+<line x1="500" y1="369" x2="500" y2="399" stroke="#2f4a9a" stroke-width="2" marker-end="url(#a)"/>
+<text x="514" y="388.0" font-size="10.5" font-weight="700" fill="#2f4a9a" text-anchor="start">응시 · 눈 감김 판정값</text>
+<rect x="24" y="404" width="952" height="142" rx="12" fill="#f1f4fb" stroke="#cfd8ee" stroke-width="1.4"/>
+<text x="41" y="431" font-size="15" font-weight="700" fill="#2f4a9a" text-anchor="start">3. Decision Layer (판정 제어 계층)</text>
+<rect x="42" y="444" width="276" height="62" rx="7" fill="#ffffff" stroke="#2f4a9a" stroke-width="1.6"/>
+<text x="180.0" y="471" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle">1차 응시 감지</text>
+<text x="180.0" y="491" font-size="10.5" font-weight="400" fill="#4b5563" text-anchor="middle">눈 모양을 3.5초간 응시</text>
+<rect x="362" y="444" width="276" height="62" rx="7" fill="#ffffff" stroke="#2f4a9a" stroke-width="1.6"/>
+<text x="500.0" y="471" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle">호출 확인 질문</text>
+<text x="500.0" y="491" font-size="10.5" font-weight="400" fill="#4b5563" text-anchor="middle">"호출할까요?" 음성 안내</text>
+<rect x="682" y="444" width="276" height="62" rx="7" fill="#fdf0ee" stroke="#c0392b" stroke-width="1.6"/>
+<text x="820.0" y="471" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle">호출 확정</text>
+<text x="820.0" y="491" font-size="10.5" font-weight="400" fill="#4b5563" text-anchor="middle">눈 모양을 다시 3.5초간 응시</text>
+<line x1="323" y1="475" x2="356" y2="475" stroke="#2f4a9a" stroke-width="2" marker-end="url(#a)"/>
+<line x1="643" y1="475" x2="676" y2="475" stroke="#2f4a9a" stroke-width="2" marker-end="url(#a)"/>
+<text x="500" y="527" font-size="11" fill="#1f2937" text-anchor="middle"><tspan font-weight="700" fill="#2f4a9a">호출 취소</tspan> : 확인 질문 후 눈을 3.5초간 감으면 호출하지 않음 · 호출 후 30초는 다시 묻지 않음 (쿨다운)</text>
+<line x1="500" y1="550" x2="500" y2="580" stroke="#2f4a9a" stroke-width="2" marker-end="url(#a)"/>
+<text x="514" y="569.0" font-size="10.5" font-weight="700" fill="#2f4a9a" text-anchor="start">호출 이벤트</text>
+<rect x="24" y="585" width="952" height="142" rx="12" fill="#f1f4fb" stroke="#cfd8ee" stroke-width="1.4"/>
+<text x="41" y="612" font-size="15" font-weight="700" fill="#2f4a9a" text-anchor="start">4. Output Layer (출력 계층)</text>
+<rect x="42" y="625" width="450" height="62" rx="7" fill="#ffffff" stroke="#2f4a9a" stroke-width="1.6"/>
+<text x="267.0" y="652" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle">음성 안내 (Web Speech)</text>
+<text x="267.0" y="672" font-size="10.5" font-weight="400" fill="#4b5563" text-anchor="middle">환자 휴대폰에서 질문 · 결과 · 간호사 확인을 음성으로 안내</text>
+<rect x="508" y="625" width="450" height="62" rx="7" fill="#ffffff" stroke="#2f4a9a" stroke-width="1.6"/>
+<text x="733.0" y="652" font-size="14" font-weight="700" fill="#1f2937" text-anchor="middle">간호사 앱 알람 (Firebase)</text>
+<text x="733.0" y="672" font-size="10.5" font-weight="400" fill="#4b5563" text-anchor="middle">간호사 휴대폰 · PC로 실시간 알람, [확인]을 누르면 환자에게 전달</text>
+<text x="500" y="708" font-size="11" fill="#1f2937" text-anchor="middle"><tspan font-weight="700" fill="#2f4a9a">침상 연결</tspan> : 간호사 앱에서 침상 · 환자를 등록하면 나오는 4자리 코드로 환자 휴대폰을 연결</text>
+</svg>

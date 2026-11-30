@@ -84,36 +84,7 @@ flowchart LR
 * **오늘 기록**: 호출·확인 시각, 지금 호출 수, 오늘 호출 수, 평균 확인 시간.
 
 # 시스템 아키텍처
-```mermaid
-flowchart LR
-    subgraph P[환자 휴대폰 - 환자 앱]
-        PAIR[침상 연결<br/>4자리 연결 코드]
-        CAM[앞면 카메라] --> MP[MediaPipe<br/>Face Landmarker]
-        MP --> FE[응시·눈 감김 판정]
-        FE --> CC[호출 판정<br/>1차 응시 → 질문 → 확정/취소]
-        CC --> TTS[음성 안내<br/>Web Speech]
-    end
-    subgraph DB[Firebase Realtime Database - 병동 코드별]
-        ROSTER[(침상 등록<br/>침상 · 환자 · 연결 코드)]
-        CALLS[(호출 · 확인)]
-        BEDS[(침상 상태)]
-    end
-    subgraph N[간호사 휴대폰 · 간호사실 PC - 간호사 앱]
-        RM[침상 관리<br/>등록 · 환자 바꾸기 · 퇴원 · 삭제]
-        AL[알람 · 대기 목록 · 침상 현황] --> ACK[확인 버튼]
-    end
-    RM -->|등록 · 변경 · 삭제| ROSTER
-    RM -->|삭제한 침상의 상태 기록 정리| BEDS
-    ROSTER -->|코드 확인 · 환자 이름<br/>10초마다| PAIR
-    PAIR --> CC
-    CC -->|호출| CALLS
-    CC -->|3초마다 상태<br/>연결된 휴대폰만| BEDS
-    ROSTER --> AL
-    CALLS -->|실시간 스트림| AL
-    BEDS --> AL
-    ACK -->|확인| CALLS
-    CALLS -->|확인 수신| TTS
-```
+<img width="1000" height="745" alt="OpticCall 시스템 아키텍처" src="docs/architecture_webapp.png" />
 
 | 계층 | 구성 | 역할 |
 | --- | --- | --- |
@@ -165,7 +136,7 @@ OpticCall/
 │   ├── icons/
 │   └── test/                # 판정 로직 확인 페이지
 ├── database.rules.json      # Firebase Realtime Database 규칙 (콘솔 [규칙]에 붙여 넣어 게시)
-├── docs/usecase_webapp.*    # 웹앱 유스케이스 그림 (svg · png)
+├── docs/architecture_webapp.* · usecase_webapp.*   # 웹앱 아키텍처 · 유스케이스 그림 (svg · png)
 │
 │   (아래는 첫 버전: 노트북 + DroidCam + Telegram)
 ├── main.py                  # 전체 실행 (시작 점검 · 호출 판정 · 음성 · 알림 · 호출 기록)
