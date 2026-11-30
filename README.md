@@ -34,6 +34,32 @@
 * **이유**: 설치 없이 링크만으로 쓸 수 있고(병원 기기에 앱 설치가 어려워도 사용 가능), 코드 하나로 아이폰·안드로이드·PC에서 동작하며, 고치면 모든 기기에 바로 반영된다. 카메라 영상은 휴대폰 안에서만 분석한다.
 * **한계**: 간호사 앱 화면이 꺼져 있거나 앱을 닫으면 알람을 받을 수 없어, 화면을 켜 둔 채로 쓴다 (앱이 화면 꺼짐을 막음). 실제 도입 시에는 간호사 앱을 네이티브 앱으로 만들어 화면이 꺼져 있어도 푸시 알림을 받게 하는 것이 다음 단계다.
 
+# 개발 배경 (통계로 본 필요성)
+**1. 호출 버튼이 있어도 누르지 못하는 환자가 있다**
+| 근거 | 내용 | 출처 |
+| --- | --- | --- |
+| 입원 노인의 호출벨 사용 | 70세 이상 입원 환자 37명 중 **11명(약 30%)이 호출벨을 쓰지 못함** (7명은 손이 닿지 않아서, 4명은 사용법을 몰라서) | Duffy 외, *Aging Clin Exp Res*, 2005 [1] |
+| 말하지 못하는 중환자 | 인공호흡기를 단 중환자 2,671명 중 **1,440명(53.9%)이 깨어 있어 의사소통이 필요한 상태** — 의식은 있지만 관 때문에 말을 할 수 없음 | Happ 외, *Heart & Lung*, 2015 [2] |
+| 수술 후 거동이 제한되는 환자 규모 | 2023년 34개 주요 수술 **약 199만 6천 건** | 국민건강보험공단, 2023 주요수술 통계연보 [3] |
+
+**2. 부르지 못하면 혼자 움직이다 넘어진다**
+| 근거 | 내용 | 출처 |
+| --- | --- | --- |
+| 국내 낙상 보고 | 2023년 환자안전사고 보고 2만 273건 중 **낙상 6,863건(33.9%)**, 약물 다음으로 많음 | 의료기관평가인증원, 2023 환자안전 통계연보 [4] |
+| 도움 없이 일어난 낙상 | 미국 병원 17곳의 낙상 353건 중 **직원이 곁에서 도운 낙상은 90건(25.5%)뿐**, 나머지 약 4분의 3은 혼자 움직이다 발생 | Venema 외, *BMC Geriatrics*, 2019 [5] |
+| 밤에 화장실 가다 넘어짐 | 60세 이상 입원 환자의 야간 화장실 관련 낙상 중 **80%가 필요한 도움 없이 움직이다 발생** | Rose 외, *Australas J Ageing*, 2020 [6] |
+
+**3. 호출은 빨리 전달되고 확인되어야 한다**
+| 근거 | 내용 | 출처 |
+| --- | --- | --- |
+| 응답 시간과 낙상 | 미국 병원 4곳 28개 병동 자료 분석: **호출 응답이 빠를수록 낙상과 다친 낙상이 적음** | Tzeng 외, *BMC Health Serv Res*, 2012 [7] |
+
+참고로 국내 상급종합병원은 간호사 1명이 평균 16.3명의 환자를 맡는다는 보건복지부 자료도 있어 [8], 간호사가 병실을 자주 둘러보기 어렵다.
+
+> 환자안전사고는 **보고된 건수**라 실제 발생 건수와 다르다. 외국 연구는 해당 병원의 결과이므로 국내 전체에 그대로 적용되지는 않는다.
+
+**→ OpticCall이 하는 일**: 손이 닿지 않거나 말을 못 해도 **눈으로** 호출하고(1), 혼자 무리하게 움직이는 대신 **도움을 부를 수 있게** 하며(2), 호출이 간호사 휴대폰·PC로 **바로** 가고 확인 결과가 환자에게 **음성으로** 돌아온다(3).
+
 # 프로젝트 목표
 * **비접촉식 호출 환경 제공**: 호출 버튼을 누르기 어려운 환자도 눈만 움직여 의료진을 호출할 수 있도록 한다.
 * **저비용 시스템 구축**: 전용 장비 없이 **환자용 휴대폰 한 대**와 간호사가 가진 휴대폰·PC만으로 동작하고, 별도 모델 학습 없이 실시간 분석한다.
@@ -222,6 +248,17 @@ python build_exe.py
 `dist/OpticCall/` 폴더를 통째로 복사하면 파이썬이 없는 PC에서도 `OpticCall.exe`를 더블클릭해 설정 화면 → 실행할 수 있다. (`.env`, `profiles/`, `logs/`는 exe 옆에 만들어진다)
 
 # 참고 자료
+**개발 배경 통계**
+1. Duffy S, Mallery L, Gordon J, Carver D. *Ability of hospitalized older adults to use their call bell: a pilot study in a tertiary care teaching hospital.* Aging Clin Exp Res. 2005;17(5):390-3. https://doi.org/10.1007/BF03324628
+2. Happ MB, Seaman JB, Nilsen ML, et al. *The number of mechanically ventilated ICU patients meeting communication criteria.* Heart Lung. 2015;44(1):45-9. https://doi.org/10.1016/j.hrtlng.2014.08.010
+3. 국민건강보험공단, 「2023년 주요수술 통계연보」 발간 보도자료 (2024.12.16) — https://www.kiri.or.kr/PDF/weeklytrend/20241223/trend20241223_3.pdf
+4. 의료기관평가인증원 중앙환자안전센터, 「2023년 환자안전 통계연보」 — http://patientsafety.koreanurse.or.kr/statistics/7 (보도: https://www.medipharmnews.com/news/articleView.html?idxno=119565)
+5. Venema DM, Skinner AM, Nailon R, et al. *Patient and system factors associated with unassisted and injurious falls in hospitals: an observational study.* BMC Geriatr. 2019;19:348. https://doi.org/10.1186/s12877-019-1368-8
+6. Rose G, Decalf V, Everaert K, Bower WF. *Toileting-related falls at night in hospitalised patients: The role of nocturia.* Australas J Ageing. 2020;39(1):e70-e76. https://doi.org/10.1111/ajag.12696
+7. Tzeng HM, Titler MG, Ronis DL, Yin CY. *The contribution of staff call light response time to fall and injurious fall rates: an exploratory study in four US hospitals using archived hospital data.* BMC Health Serv Res. 2012;12:84. https://doi.org/10.1186/1472-6963-12-84
+8. 보건복지부 자료 인용, 「간호사 1인당 환자수 미국 3배 이상」, 더팩트 (2024.6.10) — https://news.tf.co.kr/read/life/2105274.htm
+
+**기술 자료**
 * Google, *MediaPipe Face Landmarker* — https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker
 * T. Soukupová, J. Čech, "Real-Time Eye Blink Detection using Facial Landmarks", *21st Computer Vision Winter Workshop*, 2016 (EAR)
 * Firebase, *Realtime Database REST API · Streaming* — https://firebase.google.com/docs/reference/rest/database
