@@ -40,6 +40,7 @@
 | --- | --- | --- |
 | 입원 노인의 호출벨 사용 | 70세 이상 입원 환자 37명 중 **11명(약 30%)이 호출벨을 쓰지 못함** (7명은 손이 닿지 않아서, 4명은 사용법을 몰라서) | Duffy 외, *Aging Clin Exp Res*, 2005 [1] |
 | 말하지 못하는 중환자 | 인공호흡기를 단 중환자 2,671명 중 **1,440명(53.9%)이 깨어 있어 의사소통이 필요한 상태** — 의식은 있지만 관 때문에 말을 할 수 없음 | Happ 외, *Heart & Lung*, 2015 [2] |
+| 마비가 남기 쉬운 뇌졸중 환자 규모 | 2022년 뇌졸중 진료 환자 **63만 4,177명** (입원 14만 3,863명), 2018년보다 7.1% 증가 · 60세 이상이 대부분 | 건강보험심사평가원, 뇌혈관질환 진료 현황 [9] |
 | 수술 후 거동이 제한되는 환자 규모 | 2023년 34개 주요 수술 **약 199만 6천 건** | 국민건강보험공단, 2023 주요수술 통계연보 [3] |
 
 **2. 부르지 못하면 혼자 움직이다 넘어진다**
@@ -257,6 +258,7 @@ python build_exe.py
 6. Rose G, Decalf V, Everaert K, Bower WF. *Toileting-related falls at night in hospitalised patients: The role of nocturia.* Australas J Ageing. 2020;39(1):e70-e76. https://doi.org/10.1111/ajag.12696
 7. Tzeng HM, Titler MG, Ronis DL, Yin CY. *The contribution of staff call light response time to fall and injurious fall rates: an exploratory study in four US hospitals using archived hospital data.* BMC Health Serv Res. 2012;12:84. https://doi.org/10.1186/1472-6963-12-84
 8. 보건복지부 자료 인용, 「간호사 1인당 환자수 미국 3배 이상」, 더팩트 (2024.6.10) — https://news.tf.co.kr/read/life/2105274.htm
+9. 건강보험심사평가원 「뇌혈관질환 진료 현황(2018~2022)」 (2023.9 발표) 보도 — https://dailymedi.com/news/news_view.php?wr_id=902390
 
 **기술 자료**
 * Google, *MediaPipe Face Landmarker* — https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker
