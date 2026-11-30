@@ -87,20 +87,28 @@ flowchart LR
 ```mermaid
 flowchart LR
     subgraph P[환자 휴대폰 - 환자 앱]
+        PAIR[침상 연결<br/>4자리 연결 코드]
         CAM[앞면 카메라] --> MP[MediaPipe<br/>Face Landmarker]
         MP --> FE[응시·눈 감김 판정]
         FE --> CC[호출 판정<br/>1차 응시 → 질문 → 확정/취소]
         CC --> TTS[음성 안내<br/>Web Speech]
     end
-    subgraph DB[Firebase Realtime Database]
+    subgraph DB[Firebase Realtime Database - 병동 코드별]
+        ROSTER[(침상 등록<br/>침상 · 환자 · 연결 코드)]
         CALLS[(호출 · 확인)]
         BEDS[(침상 상태)]
     end
     subgraph N[간호사 휴대폰 · 간호사실 PC - 간호사 앱]
-        AL[알람 · 대기 목록] --> ACK[확인 버튼]
+        RM[침상 관리<br/>등록 · 환자 바꾸기 · 퇴원 · 삭제]
+        AL[알람 · 대기 목록 · 침상 현황] --> ACK[확인 버튼]
     end
+    RM -->|등록 · 변경 · 삭제| ROSTER
+    RM -->|삭제한 침상의 상태 기록 정리| BEDS
+    ROSTER -->|코드 확인 · 환자 이름<br/>10초마다| PAIR
+    PAIR --> CC
     CC -->|호출| CALLS
-    CC -->|3초마다 상태| BEDS
+    CC -->|3초마다 상태<br/>연결된 휴대폰만| BEDS
+    ROSTER --> AL
     CALLS -->|실시간 스트림| AL
     BEDS --> AL
     ACK -->|확인| CALLS
@@ -112,11 +120,11 @@ flowchart LR
 | **Input** | 휴대폰 앞면 카메라 (getUserMedia) | 환자 얼굴 영상 (휴대폰 밖으로 보내지 않음) |
 | **Vision** | MediaPipe Face Landmarker (WASM·GPU) → 특징값 계산 | 홍채 위치·고개 각도·EAR로 응시·눈 감김 판정 |
 | **Decision** | 호출 상태 기계 (대기 → 질문 → 응답 대기 → 쿨다운) | 호출·취소·응답 없음 이벤트 생성 |
-| **Link** | Firebase Realtime Database (REST + 실시간 스트림) | 호출·확인·침상 상태·침상 등록을 병동 코드별로 주고받음 |
+| **Link** | Firebase Realtime Database (REST + 실시간 스트림) | 호출·확인·침상 상태·침상 등록을 병동 코드별로 주고받음. 환자 휴대폰은 연결 코드로 침상과 짝지음 |
 | **Output** | Web Speech 음성 · 간호사 앱 알람(소리·진동·알림) | 환자 안내, 의료진 알림 (휴대폰·PC) |
 
 # Use Case Diagram
-<img width="1408" height="958" alt="OpticCall Use Case Diagram" src="https://github.com/user-attachments/assets/73ea2963-564f-4f09-9ce5-d76b900fde04" />
+<img width="1800" height="940" alt="OpticCall Use Case Diagram" src="docs/usecase_webapp.png" />
 
 # 기존 호출 방식과 비교
 | | 버튼식 너스콜 | 호흡·빨대 스위치 등 보조 스위치 | 전용 시선 추적 장치 | **OpticCall** |
@@ -156,6 +164,8 @@ OpticCall/
 │   ├── models/              # MediaPipe 얼굴 모델
 │   ├── icons/
 │   └── test/                # 판정 로직 확인 페이지
+├── database.rules.json      # Firebase Realtime Database 규칙 (콘솔 [규칙]에 붙여 넣어 게시)
+├── docs/usecase_webapp.*    # 웹앱 유스케이스 그림 (svg · png)
 │
 │   (아래는 첫 버전: 노트북 + DroidCam + Telegram)
 ├── main.py                  # 전체 실행 (시작 점검 · 호출 판정 · 음성 · 알림 · 호출 기록)
@@ -169,7 +179,7 @@ OpticCall/
 ├── output/                  # Windows 음성 · Telegram 알림
 ├── telegram_setup.py        # 알림 수신자 확인 · 테스트 알림
 ├── scenario_test.py         # 사용자 시험 도구와 결과표
-├── docs/                    # 첫 버전 아키텍처 · 유스케이스 그림
+├── docs/                    # 첫 버전 아키텍처 · 유스케이스 그림 (architecture.webp · usecase.png)
 ├── requirements.txt
 └── .env.example
 ```

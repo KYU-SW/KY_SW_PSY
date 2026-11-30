@@ -174,6 +174,11 @@ export function createLink(options = {}) {
       }
       return ok;
     },
+    // 지운 침상의 상태 기록(환자 이름 포함)을 Firebase에서 지운다 (규칙에서 beds 삭제를 허용해야 됨)
+    async removeBed(bed) {
+      if (!remote) return true;
+      return fetch(`${base}/beds/${cleanKey(bed)}.json`, { method: "DELETE" }).then((r) => r.ok).catch(() => false);
+    },
     // 등록된 침상 목록이 바뀔 때마다 { 침상키: { bed, patient, at } } 전체를 넘긴다
     // live: false면 Firebase 실시간 연결을 열지 않는다 (환자 앱은 readRoster로 가끔 읽음)
     watchRoster(cb, { live = true } = {}) {

@@ -1,0 +1,52 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "opticcall": {
+      "$ward": {
+        ".read": true,
+        "calls": {
+          "$id": {
+            ".write": "newData.exists()",
+            ".validate": "newData.hasChildren(['id', 'at', 'bed', 'count']) && newData.child('id').val() === $id",
+            "id": { ".validate": "newData.isString()" },
+            "at": { ".validate": "newData.isNumber()" },
+            "bed": { ".validate": "newData.isString() && newData.val().length <= 60" },
+            "patient": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "count": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100" },
+            "ack": {
+              ".validate": "newData.hasChildren(['who', 'at'])",
+              "who": { ".validate": "newData.isString() && newData.val().length <= 40" },
+              "at": { ".validate": "newData.isNumber()" },
+              "$other": { ".validate": false }
+            },
+            "$other": { ".validate": false }
+          }
+        },
+        "beds": {
+          "$bed": {
+            ".write": true,
+            ".validate": "newData.hasChildren(['bed', 'at'])",
+            "bed": { ".validate": "newData.isString() && newData.val().length <= 60" },
+            "patient": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "state": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "device": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "at": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "roster": {
+          "$bed": {
+            ".write": true,
+            ".validate": "newData.hasChildren(['bed', 'patient', 'code', 'at'])",
+            "bed": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+            "patient": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "code": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}$/)" },
+            "at": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}

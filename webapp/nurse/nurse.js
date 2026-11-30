@@ -1,5 +1,5 @@
 // OpticCall 간호사실 앱: 침상 상태 · 호출 알람 · 확인 보내기 · 오늘 기록
-import { cleanKey, createLink, linkSettings, saveLinkSettings } from "../core/link.js?v=20261126l";
+import { cleanKey, createLink, linkSettings, saveLinkSettings } from "../core/link.js?v=20261130b";
 
 const $ = (id) => document.getElementById(id);
 const KEY = "opticcall.nurse.v1";
@@ -84,8 +84,10 @@ let roster = {};                          // { 침상키: { bed, patient, at } }
 const regOf = (bed) => roster[cleanKey(bed)];
 // 환자 이름은 간호사가 등록한 것을 우선한다 (환자 휴대폰에서 보낸 이름보다)
 const patientOf = (b) => (regOf(b.bed) ? regOf(b.bed).patient : b.patient);
+let rosterLoaded = false;
 function onRoster(r) {
   roster = r || {};
+  rosterLoaded = true;
   for (const e of Object.values(roster)) if (e?.bed) bedOf(e.bed);
   // 지운 침상: 호출 중이 아니고 연결도 끊긴 카드는 치운다
   for (const [name, b] of beds) {
@@ -415,6 +417,7 @@ function renderRoster() {
         if (!confirm(`${e.bed} 침상을 목록에서 지울까요?`)) return;
         const ok = await link.removeRoster(e.bed);
         if (!ok) return rosterMsg("지우지 못했어요. 인터넷 연결을 확인해 주세요", true);
+        link.removeBed(e.bed);              // 상태 기록도 지운다 (못 지우면 아래 정리에서 다시 시도)
         addLog("roster", e.bed, "침상 삭제");
         rosterMsg(`${e.bed}: 침상 삭제`);
         render();
@@ -511,3 +514,22 @@ setInterval(() => {
   if (!$("main").hidden) render();
   else renderAlarm();
 }, 1000);
+
+// 등록 안 된 침상의 상태 기록이 Firebase에 남아 있으면 지운다
+// (침상을 지운 직후 환자 휴대폰이 상태를 한 번 더 보냈거나, 예전 휴대폰이 남긴 기록).
+// 30초 넘게 상태가 안 온 기록만 지운다. 호출 자체는 calls에 따로 있어서 지워지지 않는다.
+const bedCleanTried = new Map();          // 침상 키 → 마지막으로 지워 본 시각
+async function cleanStaleBeds() {
+  if (link.kind !== "firebase" || !rosterLoaded) return;
+  const now = Date.now();
+  const records = await link.readBeds();
+  for (const [key, b] of Object.entries(records || {})) {
+    if (!b?.bed || roster[key] || regOf(b.bed)) continue;
+    if (now - (b.at || 0) < 30000) continue;
+    if (now - (bedCleanTried.get(key) || 0) < 5 * 60000) continue;
+    bedCleanTried.set(key, now);
+    link.removeBed(b.bed);
+  }
+}
+setTimeout(cleanStaleBeds, 5000);
+setInterval(cleanStaleBeds, 60000);
