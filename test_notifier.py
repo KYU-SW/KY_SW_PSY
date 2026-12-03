@@ -154,6 +154,8 @@ def main():
                          press(n, "111", run_id="123") is None and press(n, "999") is None and not n.poll_acks()))
 
     print(f"\n결과: {sum(results)}/{len(results)} 통과")
+    if not all(results):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

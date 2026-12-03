@@ -356,7 +356,8 @@ def main():
     if args.report:
         report()
     elif not args.name:
-        parser.error("--name 시험자 이름을 넣어 주세요 (예: --name 시험자A)")
+        parser.error("카메라 앞에서 사람이 하는 시험이라 시험자 이름이 필요합니다 (예: --name 시험자A). "
+                     "카메라 없이 확인하려면: python run_tests.py")
     else:
         run(args)
 

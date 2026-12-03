@@ -130,6 +130,8 @@ def main():
     results.append(check("대기 중 눈을 오래 감아도 아무 일 없음", s.names() == [] and s.c.state == IDLE, s.events))
 
     print(f"\n결과: {sum(results)}/{len(results)} 통과")
+    if not all(results):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
