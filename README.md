@@ -234,11 +234,11 @@ flowchart LR
 # 팀 구성과 역할
 | 팀원 | GitHub 계정 | 맡은 부분 |
 | --- | --- | --- |
-| 박솔민 | `solminn` | **환자 쪽**<br>· 시선 인식 → 호출 판정 → 음성 안내 (첫 버전 1~6단계)<br>· 휴대폰 환자 앱 (시선 추적 · 눈 맞추기 · 가로 화면)<br>· 휴대폰 인식 개선, 사용자 시험 도구<br>· README · 개발 배경 통계 · 아키텍처 그림 |
-| 박수린 | `claplin1020` | **간호사 쪽**<br>· Telegram 알림과 통합 실행 (첫 버전 7~8단계)<br>· 간호사 응답 확인, 설정 화면 · 실행 파일(.exe)<br>· 간호사 앱 (알람 · 대기 목록 · 침상 관리 · 연결 코드)<br>· Firebase 연결과 규칙, 유스케이스 그림 |
+| 박솔민 | `solminn` | **환자 쪽**<br>· 휴대폰 환자 앱 (시선 추적 · 눈 맞추기 · 가로 화면)<br>· 시선 인식 → 호출 판정 → 음성 안내 로직<br>· 휴대폰 인식 개선, 사용자 시험<br>· README · 개발 배경 통계 · 아키텍처 그림 |
+| 박수린 | `claplin1020` | **간호사 쪽**<br>· 간호사 앱 (알람 · 대기 목록 · 침상 관리 · 연결 코드)<br>· Firebase 연결과 규칙<br>· 간호사 확인을 환자에게 전달하는 흐름<br>· 유스케이스 그림 |
 | 함께 | | 주제 선정과 기획<br>호출 흐름(1차 응시 → 질문 → 확정/취소) 설계<br>사용자 시험 |
 
-각자 만든 부분은 [커밋 기록](https://github.com/KYU-SW/KY_SW_PSY/commits/main)에서 계정별로 확인할 수 있다.
+노트북으로 만든 첫 버전에서 맡은 부분은 [첫 버전 문서](docs/first_version.md#맡은-부분)에 있다. 각자 만든 부분은 [커밋 기록](https://github.com/KYU-SW/KY_SW_PSY/commits/main)에서 계정별로 확인할 수 있다.
 
 # 기술 스택 및 개발 환경
 * **웹앱(PWA):** HTML · CSS · JavaScript (ES 모듈, 빌드 없음), 홈 화면 추가 — 환자 앱은 휴대폰(Safari · Chrome), 간호사 앱은 휴대폰·PC 브라우저
@@ -246,7 +246,7 @@ flowchart LR
 * **음성 안내:** Web Speech API (한국어)
 * **앱 연결:** Firebase Realtime Database (REST · 실시간 스트림), 같은 브라우저 시연용 BroadcastChannel
 * **배포:** GitHub Pages (https)
-* **첫 버전(노트북):** Python, OpenCV, DroidCam, Windows SAPI, Telegram Bot API
+* **판정 로직 원형:** Python, OpenCV — 노트북으로 만든 첫 버전, 지금 앱에서는 쓰지 않음 ([개발 과정](#개발-과정))
 * **개발 환경 · 버전 관리:** Visual Studio Code, GitHub
 
 # 시험
@@ -256,35 +256,27 @@ GitHub에 올릴 때마다 [GitHub Actions](https://github.com/KYU-SW/KY_SW_PSY/
 | 무엇을 확인하나 | 실행 방법 | 모두 통과했을 때 |
 | --- | --- | --- |
 | **웹앱 판정 로직**: 응시·눈 감김 판정, 눈 맞추기 계산, 호출 흐름, 쿨다운 | [시험 페이지](https://kyu-sw.github.io/KY_SW_PSY/webapp/test/) 열기 또는 `node webapp/test/run.mjs` (Node.js 22 이상) | `38/38 통과` |
-| **첫 버전 호출 판정** (`test_call_controller.py`) | `python run_tests.py` | `22/22 통과` |
-| **첫 버전 알림** (`test_notifier.py`): 재전송, 재호출 표시, 확인 버튼. 가짜 전송이라 실제로 보내지 않음 | 〃 | `15/15 통과` |
-| **사용자 시험 도구** (`test_scenario.py`): 가짜 시선으로 시험 순서와 결과 저장 확인 | 〃 | `Ran 5 tests … OK` |
+| **판정 로직 원형** (Python 첫 버전): 호출 판정 22개 · 알림 재전송 15개 · 시험 도구 5개 | `python run_tests.py` | 모두 통과 ([자세히](docs/first_version.md#자동-시험-카메라-없이-실행)) |
 
 ```bash
 pip install -r requirements.txt
 python run_tests.py
 ```
-`.env`나 텔레그램 토큰 없이 실행된다. 하나라도 실패하면 종료 코드 1로 끝난다.
+`.env` 설정 없이 실행된다. 하나라도 실패하면 종료 코드 1로 끝난다.
 
-## 사람이 직접 하는 시험 (카메라 필요)
-`scenario_test.py`는 자동 시험이 아니라 **사람이 카메라 앞에서 하는 첫 버전(노트북)용 시험 도구**라서 시험자 이름(`--name`)이 필요하다.
-```bash
-python scenario_test.py --name 시험자A --note 안경
-```
-한 사람당 호출 3번 · 취소 2번 · 60초 딴 데 보기(질문·호출이 없어야 성공)를 하고 성공률과 걸린 시간을 기록한다. 휴대폰 앱도 같은 순서로 하고 결과를 손으로 기록한다.
-`test_camera.py` · `test_landmarks.py` · `test_features.py` · `test_call_flow.py`(카메라)와 `test_tts.py`(스피커)도 장비가 있어야 하는 확인용 프로그램이다.
+## 사람이 직접 하는 시험 (휴대폰 필요)
+환자 앱을 켠 휴대폰과 간호사 앱을 켠 PC로, 한 사람당 **호출 3번 · 취소 2번 · 60초 딴 데 보기**(질문·호출이 없어야 성공)를 하고 성공 여부, 간호사 앱 알람 도착, "간호사가 확인했어요" 전달을 기록한다. 안경 · 조명 · 휴대폰 기종 · 네트워크 조건도 함께 적는다.
 
 ## 확인한 것과 아직 확인하지 못한 것
 | 항목 | 상태 |
 | --- | --- |
 | 호출·취소·쿨다운 판정 로직 | ✅ 자동 시험으로 확인 |
-| 첫 버전 알림의 재전송·확인 처리 | ✅ 가짜 전송으로 확인 (실제 전달률은 아님) |
 | 휴대폰에서 여러 사람의 시선 인식 성공률과 오인식 | ⏳ 시험 예정 (안경·조명 조건 포함) |
 | 간호사 앱 알림의 도착률과 걸린 시간 | ⏳ 시험 예정 (와이파이·LTE·화면 꺼짐 조건) |
 | 실제 병동 네트워크와 환자 대상 사용 | ❌ 확인하지 못함 (병원의 협조와 승인이 필요) |
 
 자동 시험은 정해진 입력에 대한 **판정 순서**를 확인하는 것이며 실제 얼굴의 인식 정확도를 뜻하지 않는다.
-[`profiles/calibration_results.csv`](profiles/calibration_results.csv)는 2026년 11월 6일 **첫 버전 개발 중** 두 사람의 눈 맞추기를 반복하며 남긴 기록이다. 기준을 조정하던 때의 값이라 실패와 높은 오판정도 들어 있으며, 지금 휴대폰 앱의 성능을 나타내지 않는다.
+저장소의 [`profiles/calibration_results.csv`](profiles/calibration_results.csv)는 첫 버전 개발 중 기준을 조정하던 때의 기록이라 지금 휴대폰 앱의 성능을 나타내지 않는다.
 
 # 프로젝트 구조
 ```text
@@ -307,23 +299,12 @@ OpticCall/
 ├── docs/screens/            # README 앱 화면 캡처
 ├── docs/demo.mp4            # 시연 영상 (환자 앱 + 간호사 앱, 얼굴 모자이크)
 ├── docs/architecture_webapp.* · usecase_webapp.*   # 웹앱 아키텍처 · 유스케이스 그림 (svg · png)
+├── docs/first_version.md    # 첫 버전(노트북 + Python) 기록과 실행 방법
 │
-│   (아래는 첫 버전: 노트북 + DroidCam + Telegram)
-├── main.py                  # 전체 실행 (시작 점검 · 호출 판정 · 음성 · 알림 · 호출 기록)
-├── settings_app.py          # 설정 화면 (카메라 · 알림 · 환자별 응시 시간)
-├── app.py · build_exe.py    # 실행 파일(.exe) 시작점 · 만들기
-├── config.py                # 기본 응시·눈 감김 시간, EAR 임계치 등 설정값
-├── profiles/                # 사용자별 설정 (users.json)
-├── input/camera_stream.py   # DroidCam 영상 수신 (OpenCV)
-├── vision/                  # MediaPipe 랜드마크 추출 · 응시 · EAR 계산
-├── decision/                # 호출 판정 (call_controller.py)
-├── output/                  # Windows 음성 · Telegram 알림
-├── telegram_setup.py        # 알림 수신자 확인 · 테스트 알림
-├── run_tests.py · test_*.py # 자동 시험 한 번에 실행 · 시험 파일
-├── scenario_test.py         # 사용자 시험 도구와 결과표
-├── docs/                    # 첫 버전 아키텍처 · 유스케이스 그림 (architecture.webp · usecase.png)
-├── requirements.txt
-└── .env.example
+│   (아래는 판정 로직 원형인 첫 버전 Python 코드 — 지금 앱에서는 쓰지 않음)
+├── run_tests.py · test_*.py # 판정 로직 원형 자동 시험
+├── main.py · vision/ · decision/ · input/ · output/ · …   # 첫 버전 코드 (자세히는 docs/first_version.md)
+└── requirements.txt
 ```
 
 # 실행 방법 (개발자용)
@@ -334,63 +315,11 @@ python -m http.server 8765 --directory webapp
 Chrome에서 `http://localhost:8765/patient/`(환자), `http://localhost:8765/nurse/`(간호사), `http://localhost:8765/test/`(판정 로직 확인).
 같은 브라우저의 탭끼리도 연결되어 노트북 한 대로 시연할 수 있다. 휴대폰에서는 카메라 때문에 `https://` 주소(위의 GitHub Pages 주소)가 필요하다.
 
-# 첫 버전: 노트북 + DroidCam + Telegram
-처음에는 휴대폰을 DroidCam으로 PC 웹캠처럼 연결하고, PC에서 파이썬으로 판정한 뒤 Telegram으로 알림을 보냈다.
-판정 로직(응시·EAR·호출 흐름)은 이 버전에서 만들고 시험한 뒤 휴대폰 앱(`webapp/core`)으로 그대로 옮겼다.
+# 개발 과정
+처음에는 노트북에서 파이썬으로 판정 로직을 만들었다. 휴대폰을 DroidCam으로 PC 웹캠처럼 연결하고, PC에서 응시·눈 감김을 판정한 뒤 Telegram으로 알림을 보냈다.
+여기서 응시·EAR·호출 흐름(1차 응시 → 질문 → 확정/취소)을 시험해 정한 뒤, **노트북 없이 휴대폰 하나로 쓰도록** 같은 로직을 웹앱(`webapp/core`)으로 옮기고 알림도 Telegram 대신 **간호사 앱 + Firebase**로 바꿨다.
 
-<img width="996" height="712" alt="첫 버전 시스템 아키텍처" src="https://github.com/user-attachments/assets/2082d37a-7b7a-485e-b734-260a4220a776" />
-
-**1. 설치** (Windows, Python 3.13)
-```bash
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-```
-`models/face_landmarker.task`(MediaPipe 얼굴 모델)가 있어야 한다.
-
-**2. 설정 파일 만들기** — `.env.example`을 복사해 `.env`로 이름을 바꾸고 값을 채운다. (`.env`는 GitHub에 올라가지 않는다)
-
-| 항목 | 내용 |
-| --- | --- |
-| `CAMERA_SOURCE` | DroidCam 앱에 보이는 IP (예: `10.22.9.230`), USB·웹캠이면 장치 번호 (예: `1`) |
-| `TELEGRAM_BOT_TOKEN` | BotFather에게 받은 봇 토큰 |
-| `TELEGRAM_CHAT_IDS` | 알림 받을 사람의 Chat ID (쉼표로 여러 명), `python telegram_setup.py`로 확인 |
-| `BED_LABEL` | 알림에 표시할 침상 이름 |
-
-알림 받을 사람은 Telegram에서 봇을 찾아 **시작**을 누른 뒤, `python telegram_setup.py --test`로 테스트 알림을 받아 본다.
-
-설정 화면을 쓰면 `.env`를 직접 고치지 않아도 된다: `python settings_app.py` → 값 입력 → **[저장하고 시작]**
-
-**3. 실행**
-```bash
-python main.py
-```
-시작할 때 카메라 · 사용자 응시 시간 · 텔레그램 알림을 점검하고, "옵틱콜을 시작합니다" 음성이 나오면 사용할 수 있다. 종료는 영상 창에서 `q` 또는 `ESC`.
-
-| 옵션 | 내용 |
-| --- | --- |
-| `--user 이름` | 그 사람의 응시 시간(`profiles/users.json`)·개인 보정값 사용 (없으면 공통 기준) |
-| `--camera IP` | 이번 실행만 다른 카메라 사용 |
-| `--no-window` | 영상 창 없이 실행 (종료: Ctrl+C) |
-| `--no-notify` | 텔레그램 알림 없이 실행 (연습·시연용) |
-
-사용자별 응시 시간 설정: `python -m profiles.profile_manager --user 이름 --set first_gaze_sec=3`
-
-호출 기록은 `logs/call_history.csv`에 쌓인다 (질문 · 호출 · 취소 · 알림 전송 결과와 걸린 시간).
-
-**시험하기** (한 사람당 약 5분)
-```bash
-python scenario_test.py --name 시험자A --note 안경
-```
-음성 안내에 따라 호출 3번(보고 → 질문 → 다시 보기), 취소 2번(보고 → 질문 → 눈 감기), 60초 딴 데 보기(질문·호출이 없어야 성공)를 차례로 한다.
-`--notify`를 붙이면 실제 Telegram 알림('[시험]' 표시)과 '확인' 버튼까지 시간을 잰다. 결과는 `results/`에 저장되고(GitHub에는 올리지 않음), 전체 결과표는 `python scenario_test.py --report`.
-
-**실행 파일(.exe) 만들기**
-```bash
-pip install pyinstaller
-python build_exe.py
-```
-`dist/OpticCall/` 폴더를 통째로 복사하면 파이썬이 없는 PC에서도 `OpticCall.exe`를 더블클릭해 설정 화면 → 실행할 수 있다. (`.env`, `profiles/`, `logs/`는 exe 옆에 만들어진다)
+첫 버전의 구조 · 설치 · 실행 방법은 [docs/first_version.md](docs/first_version.md)에 남겨 두었다.
 
 # 참고 자료
 **개발 배경 통계**
