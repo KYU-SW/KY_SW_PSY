@@ -14,6 +14,10 @@
 export const DB_URL = "https://opticcall-1570c-default-rtdb.asia-southeast1.firebasedatabase.app";
 const LINK_KEY = "opticcall.link.v1";
 const RECENT_MS = 10 * 60 * 1000;          // 의료진 앱을 켰을 때 이보다 최근의 미확인 호출만 알람
+// 호출 전송이 실패하면 다시 보낸다 (같은 id에 PUT이라 여러 번 가도 호출은 하나)
+const RETRY_MS = [1000, 2000, 4000, 8000, 15000];   // 실패한 뒤 기다리는 시간, 그 뒤로는 마지막 값마다
+const GIVE_UP_MS = 3 * 60 * 1000;                   // 이만큼 지나도 못 보내면 실패로 알린다
+const PUT_TIMEOUT_MS = 8000;                         // 응답이 이보다 늦으면 실패로 보고 다시 보낸다
 
 export function linkSettings() {
   try {
@@ -88,8 +92,16 @@ export function createLink(options = {}) {
 
   // ── Firebase ──
   const remote = settings.online && DB_URL && "fetch" in window;
+  const retryMs = settings.retryMs || RETRY_MS;
+  const giveUpMs = settings.giveUpMs ?? GIVE_UP_MS;
+  const withTimeout = () => {
+    if (typeof AbortController === "undefined") return {};
+    const ctrl = new AbortController();
+    setTimeout(() => ctrl.abort(), settings.putTimeoutMs || PUT_TIMEOUT_MS);
+    return { signal: ctrl.signal };
+  };
   const put = (path, body) =>
-    fetch(`${base}/${path}.json`, { method: "PUT", body: JSON.stringify(body) })
+    fetch(`${base}/${path}.json`, { method: "PUT", body: JSON.stringify(body), ...withTimeout() })
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         setState({ online: true, error: "" });
@@ -99,6 +111,11 @@ export function createLink(options = {}) {
         setState({ online: false, error: err.message || String(err) });
         return false;
       });
+
+  // 아직 못 보낸 호출: id -> { timer, attempt }
+  const pending = new Map();
+  const retryNow = () => pending.forEach((p) => { clearTimeout(p.timer); p.attempt(); });
+  if (remote && typeof window.addEventListener === "function") window.addEventListener("online", retryNow);
 
   const streams = [];
   function listen(path, query, onData) {
@@ -133,12 +150,55 @@ export function createLink(options = {}) {
     onAck: (h) => on("ack", h),
     onStatus: (h) => on("status", h),
 
-    sendCall(info) {
+    // 호출을 보내고 id를 바로 돌려준다. 결과는 onResult로 알려 준다:
+    //   { id, sent: true, tries }                 의료진 쪽(Firebase)에 저장됨
+    //   { id, sent: false, done: false, tries }   실패, 곧 다시 보냄
+    //   { id, sent: false, done: true, tries }    GIVE_UP_MS 동안 못 보내서 멈춤
+    sendCall(info, onResult) {
       const m = { type: "call", id: newId(), at: Date.now(), ...info };
       seen.add(`call:${m.id}`);
       local(m);
-      if (remote) put(`calls/${m.id}`, { id: m.id, at: m.at, bed: m.bed || "", patient: m.patient || "", count: m.count || 1 });
+      const report = (r) => onResult && onResult({ id: m.id, ...r });
+      if (!remote) {
+        report({ sent: true, tries: 0, local: true });     // 같은 브라우저 안에서만 연결 (시연용)
+        return m.id;
+      }
+      const body = { id: m.id, at: m.at, bed: m.bed || "", patient: m.patient || "", count: m.count || 1 };
+      let tries = 0;
+      let busy = false;
+      const entry = {
+        timer: null,
+        attempt: async () => {
+          if (busy || !pending.has(m.id)) return;
+          busy = true;
+          const ok = await put(`calls/${m.id}`, body);
+          busy = false;
+          if (!pending.has(m.id)) return;                  // 그 사이 stopCall
+          tries += 1;
+          if (ok) {
+            pending.delete(m.id);
+            return report({ sent: true, tries });
+          }
+          if (Date.now() - m.at >= giveUpMs) {
+            pending.delete(m.id);
+            return report({ sent: false, done: true, tries });
+          }
+          report({ sent: false, done: false, tries });
+          entry.timer = setTimeout(entry.attempt, retryMs[Math.min(tries, retryMs.length) - 1]);
+        },
+      };
+      pending.set(m.id, entry);
+      entry.attempt();
       return m.id;
+    },
+    // 다시 보내기를 멈춘다 (새 호출이 그 호출을 대신할 때)
+    stopCall(id) {
+      const p = pending.get(id);
+      if (p) clearTimeout(p.timer);
+      pending.delete(id);
+    },
+    get pendingCalls() {
+      return pending.size;
     },
     sendAck(id, who) {
       const m = { type: "ack", id, who: who || "", at: Date.now() };
@@ -253,6 +313,9 @@ export function createLink(options = {}) {
       });
     },
     close() {
+      pending.forEach((p) => clearTimeout(p.timer));
+      pending.clear();
+      if (remote && typeof window.removeEventListener === "function") window.removeEventListener("online", retryNow);
       streams.forEach((s) => s.close());
       if (channel) channel.close();
     },

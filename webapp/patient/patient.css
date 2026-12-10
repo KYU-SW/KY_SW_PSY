@@ -89,6 +89,7 @@ select, input[type="text"] {
 .history li:first-child { border-top: 0; }
 .history .ev-CALL { color: var(--call); font-weight: 700; }
 .history .ev-ACK { color: var(--ok); font-weight: 700; }
+.history .ev-SEND_RETRY, .history .ev-SEND_FAIL { color: #c46d12; font-weight: 700; }
 .foot { font-size: 13px; text-align: center; line-height: 1.5; margin: 4px 8px; }
 
 /* 시선 표적 (화면 맨 위 = 휴대폰 앞면 카메라 바로 아래) */
@@ -136,8 +137,9 @@ select, input[type="text"] {
 }
 .callcard.ack { background: radial-gradient(120% 90% at 50% 20%, #3fcf9c 0%, #1e9b72 55%, #13684c 100%); }
 .callcard.cancel { background: radial-gradient(120% 90% at 50% 20%, #2a6f85 0%, #154a5c 60%, #0b2530 100%); }
+.callcard.fail { background: radial-gradient(120% 90% at 50% 20%, #f0a63a 0%, #c46d12 55%, #7a3d06 100%); }
 .call-icon { font-size: 84px; line-height: 1; animation: ring 1.2s ease-in-out infinite; }
-.callcard.ack .call-icon, .callcard.cancel .call-icon { animation: none; }
+.callcard.ack .call-icon, .callcard.cancel .call-icon, .callcard.fail .call-icon { animation: none; }
 .call-title { font-size: clamp(32px, 9vw, 46px); font-weight: 900; letter-spacing: -0.02em; }
 .call-sub { font-size: clamp(18px, 5vw, 24px); opacity: 0.92; line-height: 1.5; }
 @keyframes ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-6deg); } }

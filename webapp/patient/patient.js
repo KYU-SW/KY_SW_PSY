@@ -2,7 +2,7 @@
 import { Camera } from "../core/camera.js";
 import { CallController, COOLDOWN_APP, buildPhrases, secondsText, IDLE, ASKING, WAITING, COOLDOWN } from "../core/controller.js";
 import { FeatureExtractor, buildCalibration, rawFeatures } from "../core/features.js";
-import { cleanKey, createLink, deviceId, linkSettings, saveLinkSettings } from "../core/link.js?v=20261201a";
+import { cleanKey, createLink, deviceId, linkSettings, saveLinkSettings } from "../core/link.js?v=20261210a";
 import { store } from "../core/store.js?v=20261201a";
 import { Voice } from "../core/voice.js";
 
@@ -13,7 +13,8 @@ const EYE_OUTLINE = {
   right: [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246],
   left: [263, 249, 390, 373, 374, 380, 381, 382, 362, 398, 384, 385, 386, 387, 388, 466],
 };
-const EVENT_TEXT = { CALL: "호출", CANCEL: "취소", TIMEOUT: "응답 없음", ACK: "간호사 확인", ASK: "질문" };
+const EVENT_TEXT = { CALL: "호출", CANCEL: "취소", TIMEOUT: "응답 없음", ACK: "간호사 확인", ASK: "질문",
+  SEND_RETRY: "호출 전송 실패 · 다시 보내는 중", SENT: "호출 전송됨", SEND_FAIL: "호출 전송 못 함" };
 
 // ── 화면 전환 ─────────────────────────────────
 function show(id) {
@@ -236,15 +237,49 @@ class Session {
     if (ev === "CALL") {
       this.callCount = this.callAt && Date.now() - this.callAt < 300000 ? this.callCount + 1 : 1;
       this.callAt = Date.now();
-      this.callId = link.sendCall({ bed: store.data.bed || "침상 미선택", patient: currentPatient(), count: this.callCount });
+      if (this.callId) link.stopCall(this.callId);     // 아직 못 보낸 이전 호출은 새 호출이 대신한다
+      this.sendTrouble = false;
       this.showCard("call", "간호사를 불렀어요", this.callCount > 1 ? `다시 불렀어요 (${this.callCount}번째)` : "잠시만 기다려 주세요", "🔔");
+      this.callId = link.sendCall({ bed: store.data.bed || "침상 미선택", patient: currentPatient(), count: this.callCount },
+        (r) => this.onCallResult(r));
     } else if (ev === "CANCEL") {
       this.showCard("cancel", "호출을 취소했어요", "필요하면 언제든 다시 바라보세요", "↩️", 3500);
     }
   }
 
+  // 호출 전송 결과: 실패하면 환자와 주변 사람이 알 수 있게 화면과 음성으로 알린다
+  onCallResult(r) {
+    if (r.id !== this.callId) return;               // 이미 확인됐거나 새 호출로 바뀜
+    const shown = this.running && session === this;
+    if (r.sent) {
+      if (!this.sendTrouble) return;               // 처음부터 잘 갔으면 따로 알리지 않는다
+      this.sendTrouble = false;
+      store.log("SENT", `${r.tries}번째 시도`);
+      if (shown) {
+        voice.say("호출이 전달되었습니다. 잠시만 기다려 주세요.", "SENT");
+        this.showCard("call", "간호사를 불렀어요", "연결이 돌아와 호출을 보냈어요", "🔔");
+      }
+    } else if (r.done) {
+      this.sendTrouble = false;
+      store.log("SEND_FAIL", `${r.tries}번 시도`);
+      if (shown) {
+        voice.say("호출을 보내지 못했습니다. 주변 사람에게 알려 주세요.", "SEND_FAIL");
+        this.showCard("fail", "호출을 보내지 못했어요", "인터넷이 끊겼어요. 주변 사람에게 알리거나 다시 바라봐 주세요", "⚠️");
+      }
+    } else if (!this.sendTrouble) {
+      this.sendTrouble = true;
+      store.log("SEND_RETRY");
+      if (shown) {
+        voice.say("인터넷 연결이 불안정해 호출을 다시 보내고 있습니다.", "SEND_RETRY");
+        this.showCard("fail", "호출을 다시 보내는 중이에요", "인터넷 연결이 불안정해요. 전달될 때까지 계속 보내요", "📶");
+      }
+    }
+  }
+
   onAck(m) {
     if (!this.callId || m.id !== this.callId) return;
+    link.stopCall(m.id);
+    this.sendTrouble = false;
     const sec = Math.round((Date.now() - this.callAt) / 1000);
     store.log("ACK", `${m.who || "간호사"} · ${sec}초`);
     voice.say(this.phrases.ACK, "ACK");
